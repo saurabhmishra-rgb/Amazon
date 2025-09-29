@@ -1,15 +1,24 @@
 "use client";
-import React from 'react';
-import { useAppSelector } from '@/lib/superbase/hooks/redux';
+import React from "react";
+import { useAppSelector } from "@/lib/superbase/hooks/redux";
 import { getCart } from "@/redux/cartSlice";
 
-const OrderSummary = () => {
-  const cart = useAppSelector(getCart);
+//  Define CartItem type (reuse globally if possible)
+type CartItem = {
+  id: string;
+  title: string;
+  price: number;
+  image: string;
+  quantity: number;
+};
 
-  const subtotal = cart?.reduce(
-    (acc: number, item: any) => acc + item.price * item.quantity,
-    0
-  ).toFixed(2);
+const OrderSummary: React.FC = () => {
+  const cart = useAppSelector(getCart) as CartItem[];
+
+  // Calculate subtotal
+  const subtotal = cart
+    .reduce((acc, item) => acc + item.price * item.quantity, 0)
+    .toFixed(2);
 
   return (
     <div className="flex justify-end mt-4">

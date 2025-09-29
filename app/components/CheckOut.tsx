@@ -4,26 +4,37 @@ import Image from "next/image";
 import { useAppSelector } from "@/lib/superbase/hooks/redux";
 import { getCart } from "@/redux/cartSlice";
 import CheckoutOrder from "./shared/CheckoutOrder";
-import {useRouter} from 'next/navigation'
+import { useRouter } from 'next/navigation'
+
+type CartItem = {
+  id: string;
+  title: string;
+  price: number;
+  image?: string;
+  quantity?: number;
+};
+
 const CheckOut = () => {
-  const cart = useAppSelector(getCart);
-const router=useRouter();
+  const cart = useAppSelector(getCart) as CartItem[];
+  const router = useRouter();
+
   return (
     <div className="absolute top-0 bg-gray-300 w-full min-h-screen text-black">
       {/* Header */}
       <div className="w-[67%] border-b border-gray-200 flex items-center justify-between mx-auto py-4">
         <div className="flex items-center gap-101">
-            <div onClick={()=>{
-                router.push('/');
-            }}>
-
-          <Image
-            src="/amazon-logo.png"
-            alt="amazon-logo"
-            width={120}
-            height={50}
-          />
-            </div>
+          <div
+            onClick={() => {
+              router.push("/");
+            }}
+          >
+            <Image
+              src="/amazon-logo.png"
+              alt="amazon-logo"
+              width={120}
+              height={50}
+            />
+          </div>
           <h1 className="text-gray-600 py-10 font-bold text-2xl">Checkout</h1>
         </div>
       </div>
@@ -48,7 +59,7 @@ const router=useRouter();
           <div className="border border-gray-200 rounded-md p-4">
             <h2 className="font-bold text-lg mb-2">2. Items and Delivery</h2>
             <div className="my-5">
-              {cart.map((product: any, i: number) => (
+              {cart.map((product: CartItem, i: number) => (
                 <div key={i} className="flex my-5">
                   <Image
                     src={product.image?.trim() || "/placeholder.png"}
@@ -58,7 +69,9 @@ const router=useRouter();
                   />
                   <div className="ml-2">
                     <h1 className="font-bold">{product.title}</h1>
-                    <p className="text-2xl py-2 font-bold">{`$${product.price}`}</p>
+                    <p className="text-2xl py-2 font-bold">
+                      {`$${product.price}`}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -67,7 +80,7 @@ const router=useRouter();
         </div>
 
         {/* Right column: Order Summary / Place Order */}
-              <CheckoutOrder />
+        <CheckoutOrder />
       </div>
     </div>
   );

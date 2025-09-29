@@ -11,18 +11,25 @@ const ProductPage = () => {
   const { singleProduct, getSingleProduct } = useSuperbase();
 
   useEffect(() => {
-    if (id) {
-      getSingleProduct(Number(id));
+    if (id && !Array.isArray(id)) { // type guard
+      getSingleProduct(id);
     }
-  }, [id, getSingleProduct]); // added getSingleProduct to dependency array
+  }, [id, getSingleProduct]);
 
-  console.log("Single product data:", singleProduct);
+  // Provide fallback values so components always get valid props
+  const safeProduct = singleProduct
+    ? {
+        ...singleProduct,
+        description: singleProduct.description || "No description available",
+        image: singleProduct.image || "/default-image.png",
+      }
+    : null;
 
   return (
     <div className="flex flex-col md:flex-row gap-10 p-5 text-black">
-      <SingleProduct singleProduct={singleProduct} />
+      <SingleProduct singleProduct={safeProduct} />
       <div className="w-[30%] mx-auto">
-        <AddToCart singleProduct={singleProduct} />
+        <AddToCart singleProduct={safeProduct} />
       </div>
     </div>
   );

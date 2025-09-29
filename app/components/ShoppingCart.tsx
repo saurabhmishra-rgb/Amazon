@@ -3,13 +3,25 @@
 import React from "react";
 import Image from "next/image";
 import { useAppDispatch, useAppSelector } from "@/lib/superbase/hooks/redux";
-import { getCart, removeFromCart,incrementQuantity,decrementQuantity} from "@/redux/cartSlice";
+import { getCart, removeFromCart, incrementQuantity, decrementQuantity } from "@/redux/cartSlice";
 import OrderSummarry from "./shared/OrderSummarry";
 
-const ShoppingCart = () => {
-  const cart = useAppSelector(getCart);
+//  Define CartItem type (or import from your Redux slice)
+type CartItem = {
+  id: string;
+  title: string;
+  price: number;
+  image: string;
+  quantity: number;
+};
+
+const ShoppingCart: React.FC = () => {
+  const cart = useAppSelector(getCart) as CartItem[];
   const reduxDispatch = useAppDispatch(); 
   
+  // Calculate subtotal
+  const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
   return (
     <div className="text-black w-[75%]">
       <div className="flex justify-between items-center">
@@ -17,7 +29,7 @@ const ShoppingCart = () => {
         <h1 className="font-md">Price</h1>
       </div>
 
-      {cart.map((product: any) => (
+      {cart.map((product: CartItem) => (
         <div
           key={product.id}
           className="flex justify-between border-b border-gray-300 py-5"
@@ -25,8 +37,8 @@ const ShoppingCart = () => {
           <div className="flex">
             <div>
               <Image
-                src={product.image.trim()}
-                alt="product image"
+                src={product.image.trim() || "/placeholder.png"}
+                alt={product.title}
                 width={100}
                 height={100}
               />
@@ -37,7 +49,7 @@ const ShoppingCart = () => {
 
               {/* Remove button now calls Redux dispatch */}
               <h1
-                onClick={() =>reduxDispatch(removeFromCart(product.id))}
+                onClick={() => reduxDispatch(removeFromCart(product.id))}
                 className="text-red-500 cursor-pointer"
               >
                 Remove
@@ -45,11 +57,10 @@ const ShoppingCart = () => {
 
               {/* Quantity controls */}
               <div className="flex items-center gap-2 my-2">
-                <div onClick={() =>  product.quantity > 1 && reduxDispatch(decrementQuantity(product.id))}
-              
+                <div
+                  onClick={() => product.quantity > 1 && reduxDispatch(decrementQuantity(product.id))}
                   className="border border-gray-300 bg-gray-300 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer"
                 >
-
                   -
                 </div>
                 <div>{product.quantity}</div>
@@ -71,11 +82,14 @@ const ShoppingCart = () => {
           </div>
         </div>
       ))}
-      {/* <h1 className="text-right">{`Subtotal (${cart.length} items) (${cart.reduce((acc: number, item: any) => acc + item.price * item.quantity, 0)})`}</h1> */}
-      {/*  Order Summary Section */}
-         <div>
-          <OrderSummarry />
-         </div>
+
+      {/* Subtotal */}
+      <h1 className="text-right font-bold py-4">{`Subtotal (${cart.length} items): $${subtotal.toFixed(2)}`}</h1>
+
+      {/* Order Summary Section */}
+      <div>
+        <OrderSummarry />
+      </div>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React from 'react'
-import Signin from '../components/signin';
+import Signin from '../components/Signin';
 
 const SigninPage = () => {
   return (

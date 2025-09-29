@@ -8,6 +8,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAppSelector } from "@/lib/superbase/hooks/redux";
 import { superbase } from "@/lib/superbase/product";
+import type { User } from "@supabase/supabase-js"; // ✅ import User type
+
+// Example cart item type (can reuse from Redux slice if already defined)
+type CartItem = {
+  id: string;
+  title: string;
+  price: number;
+  image?: string;
+  quantity?: number;
+};
 
 const itemList = [
   "All",
@@ -22,27 +32,29 @@ const itemList = [
   "Books",
 ];
 
-const Header = () => {
+const Header: React.FC = () => {
   const router = useRouter();
   const [query, setQuery] = useState<string>("");
-  const [user, setUser] = useState<any>(null);
-  const cart = useAppSelector((state) => state.cart.cart);
+  const [user, setUser] = useState<User | null>(null); // ✅ no more any
+  const cart = useAppSelector((state) => state.cart.cart) as CartItem[];
 
+  // Handle search
   const searchHandler = () => {
     if (!query.trim()) return; // Prevent empty search
     router.push(`/search/${query}`);
     setQuery("");
   };
-// signIn user data 
+
+  // Get signed-in user data
   useEffect(() => {
     const getUserData = async () => {
       const { data } = await superbase.auth.getUser();
-      setUser(data.user);
+      setUser(data.user ?? null);
     };
     getUserData();
   }, []);
 
-  //  Sign out handler
+  // Handle sign out
   const handleSignOut = async () => {
     await superbase.auth.signOut();
     setUser(null);
@@ -98,7 +110,7 @@ const Header = () => {
             </div>
           ) : (
             <div onClick={() => router.push("/signin")}>
-              <p className="text-xs"> sign in</p>
+              <p className="text-xs">Sign in</p>
               <p className="font-bold text-sm">& Account & Lists</p>
             </div>
           )}
@@ -111,7 +123,7 @@ const Header = () => {
         </div>
 
         {/* Cart */}
-        <div onClick={() => router.push("/cart")} className="cursor-pointer ">
+        <div onClick={() => router.push("/cart")} className="cursor-pointer">
           <p className="relative top-2 ml-3">{cart.length}</p>
           <div className="flex cursor-pointer">
             <FaCartShopping size={40} />

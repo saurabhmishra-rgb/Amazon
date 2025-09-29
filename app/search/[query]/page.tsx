@@ -9,22 +9,29 @@ import React, { useEffect } from "react";
 const Page = () => {
   const { query } = useParams<{ query: string }>();
   const { filterData, getFilterData } = useSuperbase();
-  //fetch the filter query 
+
+  // Fetch the filter query
   useEffect(() => {
     if (query) {
-      getFilterData(query)
+      getFilterData(query);
     }
-  }, [query]);
+  }, [query, getFilterData]);
 
-  //log updated data
+  // Provide fallback values for required fields
+  const safeFilterData = filterData.map((item) => ({
+    ...item,
+    description: item.description || "No description available",
+    image: item.image || "/default-image.png",
+  }));
 
+  // Log updated data
   useEffect(() => {
-    console.log("Filtered data updated:", filterData);
-  }, [filterData]);
+    console.log("Filtered data updated:", safeFilterData);
+  }, [safeFilterData]);
+
   return (
     <div className="text-black">
-      {/* <h1>Search results for: {query}</h1> */}
-      <SearcResult filterData={filterData} />
+      <SearcResult filterData={safeFilterData} />
     </div>
   );
 };

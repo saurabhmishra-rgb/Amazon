@@ -1,15 +1,24 @@
 import React from 'react'
 import Image from 'next/image'
 
-const Rating = ({ Product }: { Product: any }) => {
-  // Use Product directly if it's already an object
-  const parsedProduct = Product || { count: 0, rating: 0 }
+// Define Rating type (only the fields this component uses)
+type RatingType = {
+  count: number
+  rating: number
+}
 
-  console.log('The rating is as:-',parsedProduct)
+interface RatingProps {
+  Product?: RatingType
+}
+
+const Rating: React.FC<RatingProps> = ({ Product }) => {
+  const parsedProduct = Product || { count: 0, rating: 0 }
+  const stars = Math.max(0, Math.round(parsedProduct.rating)) // Ensure non-negative number
 
   return (
     <div className='flex items-center space-x-1'>
-      {Array(4).fill(1).map((Medusa, index) => (
+      {/* Render stars based on rating */}
+      {Array.from({ length: stars }).map((_, index) => (
         <Image 
           key={index}   
           src="/star-icon.png" 
@@ -18,7 +27,7 @@ const Rating = ({ Product }: { Product: any }) => {
           height={20}
         />
       ))}
-      <h1>{parsedProduct?.count}</h1> 
+      <h1>{parsedProduct.count}</h1> 
     </div>
   )
 }

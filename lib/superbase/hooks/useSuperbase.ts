@@ -1,16 +1,25 @@
 import { useState } from "react";
 import { superbase } from "../product";
 
+export type Product = {
+  id: string;
+  title: string;
+  price: number;
+  description?: string;
+  image?: string;
+  category?: string;
+};
+
 export const useSuperbase = () => {
-  const [products, setProducts] = useState<any[]>([]);
-  const [filterData, setFilterData] = useState<any[]>([]);
-  const [singleProduct, setSingleProduct] = useState<any>(null);
-  const [mensClothing, setMensClothing] = useState<any[]>([]);
-  const [womensClothing, setWomensClothing] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [filterData, setFilterData] = useState<Product[]>([]);
+  const [singleProduct, setSingleProduct] = useState<Product | null>(null);
+  const [mensClothing, setMensClothing] = useState<Product[]>([]);
+  const [womensClothing, setWomensClothing] = useState<Product[]>([]);
 
   const getDataFromSupabase = async () => {
     const { data, error } = await superbase.from("Product_Name").select("*");
-    if (data) setProducts(data);
+    if (data) setProducts(data as Product[]);
     if (error) console.error(error);
   };
 
@@ -21,17 +30,17 @@ export const useSuperbase = () => {
       .or(
         `title.ilike.%${query}%,description.ilike.%${query}%,category.ilike.%${query}%`
       );
-    if (data) setFilterData(data);
+    if (data) setFilterData(data as Product[]);
     if (error) console.error(error);
   };
 
-  const getSingleProduct = async (id: number) => {
+  const getSingleProduct = async (id: string) => {
     const { data, error } = await superbase
       .from("Product_Name")
       .select("*")
       .eq("id", id)
       .single();
-    if (data) setSingleProduct(data);
+    if (data) setSingleProduct(data as Product);
     if (error) console.error(error);
   };
 
@@ -40,7 +49,7 @@ export const useSuperbase = () => {
       .from("Product_Name")
       .select("*")
       .ilike("category", `%${category}%`);
-    if (data) setMensClothing(data);
+    if (data) setMensClothing(data as Product[]);
     if (error) console.error(error);
   };
 
@@ -49,7 +58,7 @@ export const useSuperbase = () => {
       .from("Product_Name")
       .select("*")
       .ilike("category", `%${category}%`);
-    if (data) setWomensClothing(data);
+    if (data) setWomensClothing(data as Product[]);
     if (error) console.error(error);
   };
 

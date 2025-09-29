@@ -5,12 +5,20 @@ import { getCart } from '@/redux/cartSlice';
 import { loadStripe } from '@stripe/stripe-js';
 import axios from 'axios';
 import { superbase } from '@/lib/superbase/product';
+import type { User } from '@supabase/supabase-js';
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
+type CartItem = {
+  id: string;
+  title: string;
+  price: number;
+  quantity?: number;
+};
+
 const CheckoutOrder: React.FC = () => {
-  const cart = useAppSelector(getCart);
-  const [user, setUser] = useState<any>(null);
+  const cart = useAppSelector(getCart) as CartItem[];
+  const [user, setUser] = useState<User | null>(null);
 
   // fetch user on mount
   useEffect(() => {
@@ -35,16 +43,17 @@ const CheckoutOrder: React.FC = () => {
 
       const { sessionId } = checkoutSession.data;
       await stripe?.redirectToCheckout({ sessionId });
-    } catch (err: any) {
-      console.log("Stripe session creation failed:", err.message || err);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        console.log("Stripe session creation failed:", err.message);
+      } else {
+        console.log("Stripe session creation failed:", err);
+      }
     }
   };
 
   // Calculate total price
-  const totalPrice = cart.reduce(
-    (total, item: any) => total + item.price,
-    0
-  );
+  const totalPrice = cart.reduce((total, item) => total + item.price, 0);
 
   return (
     <div className="max-w-xl w-[70%] mx-auto p-6 bg-gray-350 shadow-lg rounded-xl">
@@ -53,7 +62,7 @@ const CheckoutOrder: React.FC = () => {
       </h1>
 
       <div className="space-y-4">
-        {cart.map((product: any, index: number) => (
+        {cart.map((product, index) => (
           <div
             key={index}
             className="flex justify-between items-center p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
@@ -80,4 +89,3 @@ const CheckoutOrder: React.FC = () => {
 };
 
 export default CheckoutOrder;
-
