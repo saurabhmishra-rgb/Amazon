@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import React from "react";
-import PrimeLogo from "../../public/Prime-Logo.png";
 import { useAppDispatch } from "@/lib/superbase/hooks/redux";
 import { addToCart } from "@/redux/cartSlice";
 import { useRouter } from "next/navigation";
@@ -24,14 +23,13 @@ const AddToCart: React.FC<AddToCartProps> = ({ singleProduct }) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
 
-  //  Early return if product is missing
   if (!singleProduct) return <p>Loading product...</p>;
 
   return (
     <div className="border border-gray-300 rounded-md w-[60%] mx-50 max-w-sm p-4 text-sm shadow-sm">
       {/* Prime Logo */}
       <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
-        <Image src={PrimeLogo} alt="prime_logo" width={40} height={40} />
+        <Image src="/Prime-Logo.png" alt="prime_logo" width={40} height={40} />
         <p className="text-xs text-gray-700">Amazon Prime</p>
       </div>
 
